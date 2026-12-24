@@ -7,10 +7,28 @@
 <div id="login" class="panel login"><h1>Espace propriétaire</h1><p>Cette page est réservée à l'administration de Brillance Propreté.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Votre email"></div>
 <div class="field"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></div>
-<button class="btn primary" onclick="login()">Se connecter</button><div id="error" class="error"></div></div>
+<button id="loginBtn" class="btn primary" type="button">Se connecter</button><div id="error" class="error" role="alert"></div></div>
 <div id="dash" class="panel hidden"><h1>Tableau de bord</h1><p>Gestion interne du site.</p><div class="grid"><div class="stat"><small>Demandes reçues</small><b id="requests">0</b></div><div class="stat"><small>Services actifs</small><b id="services">0</b></div><div class="stat"><small>Compte</small><b class="green">Actif</b></div></div><button class="btn" onclick="logout()">Se déconnecter</button></div>
 </div><script>
 const SUPABASE_URL='https://xwcseyrkyslzucrgieaf.supabase.co';const SUPABASE_KEY='sb_publishable_L20ubhcXvpmGJQf54Sw7eg_Z-S2jAOS';const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-async function login(){const email=document.getElementById('email').value,password=document.getElementById('password').value;const {data,error}=await db.auth.signInWithPassword({email,password});if(error){document.getElementById('error').textContent='Identifiants incorrects.';return}const {data:profile}=await db.from('profiles').select('role').eq('id',data.user.id).single();if(!profile||profile.role!=='admin'){await db.auth.signOut();document.getElementById('error').textContent='Accès administrateur refusé.';return}document.getElementById('login').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');const a=await db.from('service_requests').select('*',{count:'exact',head:true});document.getElementById('requests').textContent=a.count||0;const s=await db.from('services').select('*',{count:'exact',head:true}).eq('is_active',true);document.getElementById('services').textContent=s.count||0}
+async function login(){
+ const btn=document.getElementById('loginBtn'),errorBox=document.getElementById('error');
+ const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
+ errorBox.textContent='';
+ if(!email||!password){errorBox.textContent='Veuillez saisir votre email et votre mot de passe.';return}
+ btn.disabled=true;btn.textContent='Connexion en cours...';
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error) throw new Error('Email ou mot de passe incorrect.');
+  const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('id',data.user.id).single();
+  if(profileError||!profile||profile.role!=='admin'){await db.auth.signOut();throw new Error('Accès administrateur refusé.');}
+  document.getElementById('login').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');
+  const a=await db.from('service_requests').select('*',{count:'exact',head:true});document.getElementById('requests').textContent=a.count||0;
+  const s=await db.from('services').select('*',{count:'exact',head:true}).eq('is_active',true);document.getElementById('services').textContent=s.count||0;
+ }catch(err){errorBox.textContent=err.message||'Une erreur est survenue. Réessayez.';}
+ finally{btn.disabled=false;btn.textContent='Se connecter';}
+}
+document.getElementById('loginBtn').addEventListener('click',login);
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
 async function logout(){await db.auth.signOut();location.reload()}
 </script></body></html>
