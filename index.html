@@ -31,9 +31,9 @@ nav a:hover{color:var(--blue)}
 .badge{display:inline-flex;gap:8px;align-items:center;background:#e9f6f0;color:#147a50;padding:7px 12px;border-radius:99px;font-weight:800;font-size:.82rem;margin-bottom:18px}
 h1{font-size:clamp(2.45rem,5vw,4.5rem);line-height:1.05;letter-spacing:-2px;margin-bottom:20px}
 h1 span{color:var(--blue)}
-.hero p{font-size:1.08rem;color:var(--muted);max-width:650px;margin-bottom:28px}
+.slogan{font-size:1.18rem;font-weight:800;color:var(--green);margin:-6px 0 14px}.hero p{font-size:1.08rem;color:var(--muted);max-width:650px;margin-bottom:28px}
 .actions{display:flex;gap:12px;flex-wrap:wrap}
-.hero-card{background:white;border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:0 25px 70px rgba(17,55,90,.12);position:relative}
+.hero-card{border-top:5px solid var(--green);background:white;border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:0 25px 70px rgba(17,55,90,.12);position:relative}
 .clean-visual{height:360px;border-radius:20px;background:linear-gradient(145deg,#e9f4ff,#f7fbff);display:grid;place-items:center;position:relative;overflow:hidden}
 .clean-visual:before,.clean-visual:after{content:"";position:absolute;border-radius:50%;background:#d9ecff}
 .clean-visual:before{width:220px;height:220px;right:-70px;top:-60px}
@@ -53,7 +53,7 @@ section{padding:82px 0}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .card{background:white;border:1px solid var(--line);border-radius:20px;padding:26px;transition:.25s}
 .card:hover{transform:translateY(-5px);box-shadow:0 15px 40px rgba(25,75,120,.09)}
-.icon{width:52px;height:52px;border-radius:15px;background:#eaf4ff;color:var(--blue);display:grid;place-items:center;font-size:1.5rem;margin-bottom:17px}
+.icon{width:100%;min-height:52px;border-radius:15px;background:#eaf4ff;color:var(--blue);display:grid;place-items:center;font-size:.78rem;font-weight:900;letter-spacing:.5px;margin-bottom:17px;padding:8px;text-align:center}.card:nth-child(even) .icon{background:#e9f8f1;color:#168357}
 .card:nth-child(3n) .icon{background:#e9f8f1;color:#168357}
 .card h3{margin-bottom:8px}
 .card p{color:var(--muted);font-size:.95rem}
@@ -101,7 +101,7 @@ nav{display:none}.menu{display:block}.hero{padding-top:60px}.hero-grid,.about,.c
 <div class="container nav">
 <a class="logo" href="#accueil"><span class="logo-mark">BP</span><span>Brillance <span>Propreté</span></span></a>
 <nav>
-<a href="#services">Services</a><a href="#apropos">À propos</a><a href="#contact">Contact</a><a href="#admin">Espace admin</a>
+<a href="#services">Services</a><a href="#apropos">À propos</a><a href="#contact">Contact</a>
 </nav>
 <a class="btn btn-primary" href="#contact">Demander un devis</a>
 <button class="menu btn btn-light" onclick="document.querySelector('nav').style.display=document.querySelector('nav').style.display==='flex'?'none':'flex'">☰</button>
@@ -112,13 +112,13 @@ nav{display:none}.menu{display:block}.hero{padding-top:60px}.hero-grid,.about,.c
 <section class="hero" id="accueil">
 <div class="container hero-grid">
 <div>
-<div class="badge">● Propreté • Fiabilité • Excellence</div>
+<div class="badge">PROPRETÉ • FIABILITÉ • EXCELLENCE</div>
 <h1>Un espace propre,<br><span>un esprit plus léger.</span></h1>
-<p>Brillance Propreté vous accompagne pour le nettoyage de maisons, bureaux, chantiers et locaux professionnels avec des prestations soignées et adaptées à vos besoins.</p>
+<p class="slogan">« Votre espace mérite le meilleur de la propreté. »</p><p>Brillance Propreté vous accompagne pour le nettoyage de maisons, bureaux, chantiers et locaux professionnels avec des prestations soignées et adaptées à vos besoins.</p>
 <div class="actions"><a class="btn btn-primary" href="#contact">Obtenir un devis</a><a class="btn btn-light" href="#services">Découvrir nos services</a></div>
 </div>
 <div class="hero-card">
-<div class="clean-visual"><div class="visual-content"><div class="bucket">🧹</div><strong>La propreté, notre métier.</strong><small>Des espaces impeccables, simplement.</small></div></div>
+<div class="clean-visual"><div class="visual-content"><div class="bucket">BP</div><strong>La propreté, notre métier.</strong><small>Des espaces impeccables, simplement.</small></div></div>
 <div class="stats"><div class="stat"><b>3+</b><small>types de locaux</small></div><div class="stat"><b>100%</b><small>engagement</small></div><div class="stat"><b>✓</b><small>service soigné</small></div></div>
 </div>
 </div>
@@ -128,12 +128,12 @@ nav{display:none}.menu{display:block}.hero{padding-top:60px}.hero-grid,.about,.c
 <div class="container">
 <div class="section-head"><h2>Nos prestations</h2><p>Des solutions de nettoyage pensées pour les particuliers, entreprises et professionnels du bâtiment.</p></div>
 <div class="cards">
-<article class="card"><div class="icon">🏠</div><h3>Nettoyage de maisons</h3><p>Entretien régulier ou ponctuel des pièces, sols, surfaces et espaces de vie.</p></article>
-<article class="card"><div class="icon">🏢</div><h3>Nettoyage de bureaux</h3><p>Des espaces professionnels propres et agréables pour vos équipes et vos visiteurs.</p></article>
-<article class="card"><div class="icon">🏗️</div><h3>Nettoyage de chantier</h3><p>Remise en état et nettoyage après travaux pour préparer vos locaux à leur utilisation.</p></article>
-<article class="card"><div class="icon">✨</div><h3>Grand nettoyage</h3><p>Une intervention complète lorsque votre espace a besoin d'un vrai rafraîchissement.</p></article>
-<article class="card"><div class="icon">🪟</div><h3>Vitres & surfaces</h3><p>Nettoyage des vitres et des surfaces pour retrouver une finition nette et lumineuse.</p></article>
-<article class="card"><div class="icon">📋</div><h3>Prestations sur mesure</h3><p>Vous avez un besoin particulier ? Nous étudions votre demande et proposons une solution adaptée.</p></article>
+<article class="card"><div class="icon">MAISON</div><h3>Nettoyage de maisons</h3><p>Entretien régulier ou ponctuel des pièces, sols, surfaces et espaces de vie.</p></article>
+<article class="card"><div class="icon">BUREAU</div><h3>Nettoyage de bureaux</h3><p>Des espaces professionnels propres et agréables pour vos équipes et vos visiteurs.</p></article>
+<article class="card"><div class="icon">CHANTIER</div><h3>Nettoyage de chantier</h3><p>Remise en état et nettoyage après travaux pour préparer vos locaux à leur utilisation.</p></article>
+<article class="card"><div class="icon">GRAND NETTOYAGE</div><h3>Grand nettoyage</h3><p>Une intervention complète lorsque votre espace a besoin d'un vrai rafraîchissement.</p></article>
+<article class="card"><div class="icon">VITRES</div><h3>Vitres & surfaces</h3><p>Nettoyage des vitres et des surfaces pour retrouver une finition nette et lumineuse.</p></article>
+<article class="card"><div class="icon">SUR MESURE</div><h3>Prestations sur mesure</h3><p>Vous avez un besoin particulier ? Nous étudions votre demande et proposons une solution adaptée.</p></article>
 </div>
 </div>
 </section>
@@ -155,7 +155,7 @@ nav{display:none}.menu{display:block}.hero{padding-top:60px}.hero-grid,.about,.c
 <div class="section-head"><h2>Demandez votre devis</h2><p>Décrivez-nous votre besoin. Nous vous recontacterons pour préciser les détails de la prestation.</p></div>
 <div class="contact-grid">
 <div class="contact-card"><h3>Parlons de votre besoin</h3><p>Maison, bureau, chantier ou autre espace : dites-nous ce qu'il vous faut.</p>
-<div class="info"><div>📍 <b>Zone d'intervention</b><br>Côte d'Ivoire</div><div>💬 <b>WhatsApp</b><br>Contactez-nous directement pour une réponse rapide.</div><div>🕘 <b>Disponibilité</b><br>Sur rendez-vous</div></div></div>
+<div class="info"><div><b>Zone d'intervention</b><br>Côte d'Ivoire</div><div><b>WhatsApp</b><br>Contactez-nous directement pour une réponse rapide.</div><div><b>Disponibilité</b><br>Sur rendez-vous</div></div></div>
 <div class="contact-card"><form onsubmit="sendWhatsApp(event)">
 <label>Nom<input id="name" required placeholder="Votre nom"></label>
 <label>Téléphone<input id="phone" required placeholder="Votre numéro"></label>
@@ -166,27 +166,7 @@ nav{display:none}.menu{display:block}.hero{padding-top:60px}.hero-grid,.about,.c
 </div>
 </section>
 
-<section class="admin" id="admin">
-<div class="container">
-<div class="section-head"><h2>Espace administrateur</h2><p>Zone réservée à la gestion interne du site.</p></div>
-<div id="admin-login" class="admin-panel">
-<h3 style="margin-bottom:12px">Connexion administrateur</h3>
-<p style="color:#aebed0;margin-bottom:18px">Connexion sécurisée avec Supabase.</p>
-<input id="admin-pass" type="password" placeholder="Mot de passe">
-<button class="btn btn-green" style="width:100%;margin-top:12px" onclick="adminLogin()">Accéder au tableau de bord</button>
-<p id="login-error" style="color:#ffb4b4;margin-top:10px"></p>
-</div>
-<div id="dashboard" class="admin-panel hidden">
-<h3>Tableau de bord</h3><div class="admin-grid" style="margin-top:20px">
-<div class="admin-stat"><span>Demandes reçues</span><b id="requests">0</b></div>
-<div class="admin-stat"><span>Services proposés</span><b>6</b></div>
-<div class="admin-stat"><span>Statut</span><b style="color:#72e0b0">Actif</b></div>
-</div>
-<div class="notice">Le tableau de bord est une première version. Pour un véritable espace admin sécurisé avec comptes, devis, clients et base de données, il faudra connecter le site à un serveur ou un service backend.</div>
-<button class="btn btn-light" style="margin-top:18px" onclick="logout()">Se déconnecter</button>
-</div>
-</div>
-</section>
+
 </main>
 
 <footer><div class="container footer-row"><div><strong>Brillance Propreté</strong><br><small>La propreté qui fait la différence.</small></div><small>© 2026 Brillance Propreté. Tous droits réservés.</small></div></footer>
