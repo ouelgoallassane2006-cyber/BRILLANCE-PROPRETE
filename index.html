@@ -177,8 +177,20 @@ const SUPABASE_URL='https://xwcseyrkyslzucrgieaf.supabase.co';
 const SUPABASE_KEY='sb_publishable_L20ubhcXvpmGJQf54Sw7eg_Z-S2jAOS';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 async function loadServices(){
- const {data}=await supabaseClient.from('services').select('name,description,icon').eq('is_active',true).order('sort_order');
- if(data&&data.length) document.querySelector('.cards').innerHTML=data.map(x=>'<article class="card"><div class="icon">'+(x.icon||'✨')+'</div><h3>'+x.name+'</h3><p>'+x.description+'</p></article>').join('');
+ const {data}=await supabaseClient.from('services').select('name,description,icon,price_from,price_unit').eq('is_active',true).order('sort_order');
+ if(data&&data.length) document.querySelector('.cards').innerHTML=data.map(x=>'<article class="card"><div class="icon">'+(x.icon||'✨')+'</div><h3>'+x.name+'</h3><p>'+x.description+'</p>'+(x.price_from!==null&&x.price_from!==undefined?'<strong style="display:block;margin-top:12px;color:var(--green)">'+Number(x.price_from).toLocaleString('fr-FR')+' FCFA '+(x.price_unit||'')+'</strong>':'')+'</article>').join('');
+}
+async function loadSiteSettings(){
+ const {data}=await supabaseClient.from('site_settings').select('*').eq('id',true).single();
+ if(!data)return;
+ const title=data.hero_title||'Un espace propre, un esprit plus léger.';
+ const parts=title.split(',');
+ const h1=document.querySelector('.hero h1');
+ if(h1)h1.innerHTML=parts.length>1?parts[0]+',<br><span>'+parts.slice(1).join(',').trim()+'</span>':title;
+ const slogan=document.querySelector('.slogan');if(slogan)slogan.textContent='« '+(data.hero_slogan||data.tagline||'Votre espace mérite le meilleur de la propreté.')+' »';
+ const heroP=document.querySelector('.hero p:not(.slogan)');if(heroP)heroP.textContent=data.hero_description||data.description||heroP.textContent;
+ const info=document.querySelector('.info');if(info)info.innerHTML='<div><b>Zone d’intervention</b><br>'+(data.service_area||'Côte d’Ivoire')+'</div><div><b>WhatsApp</b><br>Contactez-nous directement pour une réponse rapide.</div><div><b>Disponibilité</b><br>'+(data.availability||'Sur rendez-vous')+'</div>';
+ const footer=document.querySelector('footer small');if(footer&&data.footer_text)footer.textContent=data.footer_text;
 }
 async function saveRequest(name,phone,service,message){
  return await supabaseClient.from('service_requests').insert({customer_name:name,customer_phone:phone,requested_service:service,description:message});
@@ -203,6 +215,7 @@ async function adminLogin(){
 }
 function logout(){document.getElementById('dashboard').classList.add('hidden');document.getElementById('admin-login').classList.remove('hidden');document.getElementById('admin-pass').value='';}
 loadServices();
+loadSiteSettings();
 </script>
 </body>
 </html>
