@@ -1,34 +1,143 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Administration | Brillance Propreté</title>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Administration | Brillance Propreté</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--blue:#0756a6;--green:#20a56b;--dark:#10243e;--light:#f3f8fc;--line:#dce7f0}*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--light);color:var(--dark)}.wrap{width:min(900px,92%);margin:50px auto}.brand{font-weight:900;color:var(--blue);font-size:1.3rem;margin-bottom:30px}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:0 15px 45px rgba(16,36,62,.08)}h1{margin-top:0}p{color:#66758a}.login{max-width:480px;margin:auto}.field{margin:14px 0}.field label{display:block;font-weight:700;margin-bottom:6px}.field input{width:100%;padding:13px;border:1px solid #cfdce7;border-radius:10px;font:inherit}.btn{border:0;border-radius:10px;padding:13px 18px;font-weight:800;cursor:pointer}.primary{background:var(--blue);color:#fff;width:100%}.green{color:var(--green)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:25px 0}.stat{background:#f3f8fc;border-radius:14px;padding:20px}.stat small{display:block;color:#66758a}.stat b{font-size:1.7rem}.error{color:#b42318}.hidden{display:none!important}@media(max-width:650px){.grid{grid-template-columns:1fr}}
-</style></head><body><div class="wrap"><div class="brand">BRILLANCE PROPRETÉ — ADMINISTRATION</div>
-<div id="login" class="panel login"><h1>Espace propriétaire</h1><p>Cette page est réservée à l'administration de Brillance Propreté.</p>
-<div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Votre email"></div>
-<div class="field"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></div>
-<button id="loginBtn" class="btn primary" type="button">Se connecter</button><div id="error" class="error" role="alert"></div></div>
-<div id="dash" class="panel hidden"><h1>Tableau de bord</h1><p>Gestion interne du site.</p><div class="grid"><div class="stat"><small>Demandes reçues</small><b id="requests">0</b></div><div class="stat"><small>Services actifs</small><b id="services">0</b></div><div class="stat"><small>Compte</small><b class="green">Actif</b></div></div><button class="btn" onclick="logout()">Se déconnecter</button></div>
-</div><script>
-const SUPABASE_URL='https://xwcseyrkyslzucrgieaf.supabase.co';const SUPABASE_KEY='sb_publishable_L20ubhcXvpmGJQf54Sw7eg_Z-S2jAOS';const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-async function login(){
- const btn=document.getElementById('loginBtn'),errorBox=document.getElementById('error');
- const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
- errorBox.textContent='';
- if(!email||!password){errorBox.textContent='Veuillez saisir votre email et votre mot de passe.';return}
- btn.disabled=true;btn.textContent='Connexion en cours...';
- try{
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error) throw new Error('Email ou mot de passe incorrect.');
-  const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('id',data.user.id).single();
-  if(profileError||!profile||profile.role!=='admin'){await db.auth.signOut();throw new Error('Accès administrateur refusé.');}
-  document.getElementById('login').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');
-  const a=await db.from('service_requests').select('*',{count:'exact',head:true});document.getElementById('requests').textContent=a.count||0;
-  const s=await db.from('services').select('*',{count:'exact',head:true}).eq('is_active',true);document.getElementById('services').textContent=s.count||0;
- }catch(err){errorBox.textContent=err.message||'Une erreur est survenue. Réessayez.';}
- finally{btn.disabled=false;btn.textContent='Se connecter';}
+:root{--blue:#0756a6;--green:#20a56b;--dark:#10243e;--light:#f3f8fc;--line:#dce7f0}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#f3f8fc,#eef9f4);color:var(--dark)}
+.wrap{width:min(900px,92%);margin:50px auto}.brand{font-weight:900;color:var(--blue);font-size:1.3rem;margin-bottom:30px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:0 15px 45px rgba(16,36,62,.08)}
+.login{max-width:480px;margin:auto}h1{margin-top:0}p{color:#66758a;line-height:1.6}.field{margin:14px 0}.field label{display:block;font-weight:700;margin-bottom:6px}
+.field input{width:100%;padding:13px;border:1px solid #cfdce7;border-radius:10px;font:inherit}.btn{border:0;border-radius:10px;padding:13px 18px;font-weight:800;cursor:pointer}
+.primary{background:var(--blue);color:#fff;width:100%}.primary:disabled{opacity:.65;cursor:wait}.green{color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:25px 0}.stat{background:#f3f8fc;border-radius:14px;padding:20px}.stat small{display:block;color:#66758a}.stat b{font-size:1.7rem}
+.error{color:#b42318;margin-top:12px;font-weight:700}.success{color:#147a50;background:#e9f8f1;padding:12px;border-radius:10px;margin-top:14px;font-weight:700}
+.setup{background:#eef7ff;border:1px solid #cfe3f7;border-radius:14px;padding:16px;margin:18px 0}.setup b{color:var(--blue)}.setup code{word-break:break-all}
+.hidden{display:none!important}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand">BRILLANCE PROPRETÉ — ADMINISTRATION</div>
+
+<div id="login" class="panel login">
+<h1>Espace propriétaire</h1>
+<p>Cette page est réservée à l'administration de Brillance Propreté.</p>
+
+<div class="setup">
+<b>Première connexion</b>
+<p style="margin:7px 0 0">Le compte administrateur doit exister dans <strong>Supabase Authentication</strong> avant que la connexion par email et mot de passe puisse fonctionner.</p>
+</div>
+
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Votre email"></div>
+<div class="field"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></div>
+<button id="loginBtn" class="btn primary" type="button">Se connecter</button>
+<div id="error" class="error" role="alert"></div>
+</div>
+
+<div id="dash" class="panel hidden">
+<h1>Tableau de bord</h1>
+<p>Gestion interne du site.</p>
+<div class="grid">
+<div class="stat"><small>Demandes reçues</small><b id="requests">0</b></div>
+<div class="stat"><small>Services actifs</small><b id="services">0</b></div>
+<div class="stat"><small>Compte</small><b class="green">Actif</b></div>
+</div>
+<button class="btn" onclick="logout()">Se déconnecter</button>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL='https://xwcseyrkyslzucrgieaf.supabase.co';
+const SUPABASE_KEY='sb_publishable_L20ubhcXvpmGJQf54Sw7eg_Z-S2jAOS';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function showDashboard(){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('dash').classList.remove('hidden');
+
+  const a=await db.from('service_requests').select('*',{count:'exact',head:true});
+  document.getElementById('requests').textContent=a.count||0;
+
+  const s=await db.from('services').select('*',{count:'exact',head:true}).eq('is_active',true);
+  document.getElementById('services').textContent=s.count||0;
 }
+
+async function login(){
+  const btn=document.getElementById('loginBtn');
+  const errorBox=document.getElementById('error');
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  errorBox.textContent='';
+
+  if(!email||!password){
+    errorBox.textContent='Veuillez saisir votre email et votre mot de passe.';
+    return;
+  }
+
+  btn.disabled=true;
+  btn.textContent='Connexion en cours...';
+
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+
+    if(error){
+      if(error.code==='invalid_credentials' || error.status===400){
+        throw new Error('Ce compte n’existe pas encore dans Supabase, ou le mot de passe est incorrect.');
+      }
+      throw new Error(error.message);
+    }
+
+    if(!data.user){
+      throw new Error('Connexion impossible : aucun utilisateur retourné par Supabase.');
+    }
+
+    const {data:profile,error:profileError}=await db
+      .from('profiles')
+      .select('role')
+      .eq('id',data.user.id)
+      .single();
+
+    if(profileError){
+      await db.auth.signOut();
+      throw new Error('Le compte existe, mais son profil administrateur n’est pas correctement configuré.');
+    }
+
+    if(profile.role!=='admin'){
+      await db.auth.signOut();
+      throw new Error('Ce compte existe, mais il n’a pas les droits administrateur.');
+    }
+
+    await showDashboard();
+  }catch(err){
+    errorBox.textContent=err.message||'Une erreur est survenue. Réessayez.';
+  }finally{
+    btn.disabled=false;
+    btn.textContent='Se connecter';
+  }
+}
+
 document.getElementById('loginBtn').addEventListener('click',login);
 document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
-async function logout(){await db.auth.signOut();location.reload()}
-</script></body></html>
+
+async function restoreSession(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.user)return;
+
+  const {data:profile}=await db.from('profiles').select('role').eq('id',session.user.id).single();
+  if(profile?.role==='admin') await showDashboard();
+  else await db.auth.signOut();
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+restoreSession();
+</script>
+</body>
+</html>
