@@ -181,6 +181,7 @@ async function loadServices(){
  if(data&&data.length) document.querySelector('.cards').innerHTML=data.map(x=>'<article class="card"><div class="icon">'+(x.icon||'✨')+'</div><h3>'+x.name+'</h3><p>'+x.description+'</p>'+(x.price_from!==null&&x.price_from!==undefined?'<strong style="display:block;margin-top:12px;color:var(--green)">'+Number(x.price_from).toLocaleString('fr-FR')+' FCFA '+(x.price_unit||'')+'</strong>':'')+'</article>').join('');
 }
 async function loadSiteSettings(){
+
  const {data}=await supabaseClient.from('site_settings').select('*').eq('id',true).single();
  if(!data)return;
  const title=data.hero_title||'Un espace propre, un esprit plus léger.';
@@ -191,6 +192,11 @@ async function loadSiteSettings(){
  const heroP=document.querySelector('.hero p:not(.slogan)');if(heroP)heroP.textContent=data.hero_description||data.description||heroP.textContent;
  const info=document.querySelector('.info');if(info)info.innerHTML='<div><b>Zone d’intervention</b><br>'+(data.service_area||'Côte d’Ivoire')+'</div><div><b>WhatsApp</b><br>Contactez-nous directement pour une réponse rapide.</div><div><b>Disponibilité</b><br>'+(data.availability||'Sur rendez-vous')+'</div>';
  const footer=document.querySelector('footer small');if(footer&&data.footer_text)footer.textContent=data.footer_text;
+ const root=document.documentElement;
+ if(data.theme_primary==='black'){root.style.setProperty('--blue','#111827');root.style.setProperty('--blue2','#374151');root.style.setProperty('--green','#111827');root.style.setProperty('--green2','#000000');}
+ else {root.style.setProperty('--blue','#38a9e8');root.style.setProperty('--blue2','#73c7f3');root.style.setProperty('--green','#20a56b');root.style.setProperty('--green2','#168357');}
+ if(data.theme_mode==='dark'){document.body.style.background='#0f172a';document.body.style.color='#e5edf5';document.querySelectorAll('.card,.contact-card,.hero-card').forEach(x=>{x.style.background='#162235';x.style.borderColor='#26384d'});}
+
 }
 async function saveRequest(name,phone,service,message){
  return await supabaseClient.from('service_requests').insert({customer_name:name,customer_phone:phone,requested_service:service,description:message});
