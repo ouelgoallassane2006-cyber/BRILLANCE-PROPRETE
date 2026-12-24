@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Brillance Propreté — prestations professionnelles de nettoyage de maisons, bureaux, chantiers et locaux en Côte d'Ivoire.">
 <title>Brillance Propreté | Nettoyage professionnel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--blue:#0756a6;--blue2:#0b73d1;--green:#20a56b;--ink:#10243e;--muted:#66758a;--light:#f5f9fd;--white:#fff;--line:#e4edf5}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -170,7 +171,7 @@ nav{display:none}.menu{display:block}.hero{padding-top:60px}.hero-grid,.about,.c
 <div class="section-head"><h2>Espace administrateur</h2><p>Zone réservée à la gestion interne du site.</p></div>
 <div id="admin-login" class="admin-panel">
 <h3 style="margin-bottom:12px">Connexion administrateur</h3>
-<p style="color:#aebed0;margin-bottom:18px">Prototype local : cette connexion n'est pas une sécurité serveur.</p>
+<p style="color:#aebed0;margin-bottom:18px">Connexion sécurisée avec Supabase.</p>
 <input id="admin-pass" type="password" placeholder="Mot de passe">
 <button class="btn btn-green" style="width:100%;margin-top:12px" onclick="adminLogin()">Accéder au tableau de bord</button>
 <p id="login-error" style="color:#ffb4b4;margin-top:10px"></p>
@@ -191,20 +192,37 @@ nav{display:none}.menu{display:block}.hero{padding-top:60px}.hero-grid,.about,.c
 <footer><div class="container footer-row"><div><strong>Brillance Propreté</strong><br><small>La propreté qui fait la différence.</small></div><small>© 2026 Brillance Propreté. Tous droits réservés.</small></div></footer>
 
 <script>
-function sendWhatsApp(e){
+
+const SUPABASE_URL='https://xwcseyrkyslzucrgieaf.supabase.co';
+const SUPABASE_KEY='sb_publishable_L20ubhcXvpmGJQf54Sw7eg_Z-S2jAOS';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+async function loadServices(){
+ const {data}=await supabaseClient.from('services').select('name,description,icon').eq('is_active',true).order('sort_order');
+ if(data&&data.length) document.querySelector('.cards').innerHTML=data.map(x=>'<article class="card"><div class="icon">'+(x.icon||'✨')+'</div><h3>'+x.name+'</h3><p>'+x.description+'</p></article>').join('');
+}
+async function saveRequest(name,phone,service,message){
+ return await supabaseClient.from('service_requests').insert({customer_name:name,customer_phone:phone,requested_service:service,description:message});
+}
+async function sendWhatsApp(e){
  e.preventDefault();
  const n=document.getElementById('name').value,p=document.getElementById('phone').value,s=document.getElementById('service').value,m=document.getElementById('message').value;
  const text='Bonjour Brillance Propreté, je souhaite un devis.%0A%0ANom : '+encodeURIComponent(n)+'%0ATéléphone : '+encodeURIComponent(p)+'%0APrestation : '+encodeURIComponent(s)+'%0ABesoin : '+encodeURIComponent(m);
  // Remplacer 225000000000 par le vrai numéro WhatsApp de l'entreprise.
- window.open('https://wa.me/225000000000?text='+text,'_blank');
- localStorage.setItem('bp_requests',String(Number(localStorage.getItem('bp_requests')||0)+1));
+ const result=await saveRequest(n,p,s,m); if(result.error){alert('Impossible d’enregistrer la demande.');return;} window.open('https://wa.me/225000000000?text='+text,'_blank');
 }
-function adminLogin(){
- const p=document.getElementById('admin-pass').value;
- if(p==='BP2026'){document.getElementById('admin-login').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');document.getElementById('requests').textContent=localStorage.getItem('bp_requests')||'0';}
- else document.getElementById('login-error').textContent='Mot de passe incorrect.';
+async function adminLogin(){
+ const email=prompt('Email administrateur');
+ const password=document.getElementById('admin-pass').value;
+ if(!email||!password)return;
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){document.getElementById('login-error').textContent='Identifiants incorrects.';return;}
+ const {data:profile}=await supabaseClient.from('profiles').select('role').eq('id',data.user.id).single();
+ if(!profile||profile.role!=='admin'){await supabaseClient.auth.signOut();document.getElementById('login-error').textContent='Accès administrateur refusé.';return;}
+ document.getElementById('admin-login').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');
+ const {count}=await supabaseClient.from('service_requests').select('*',{count:'exact',head:true}); document.getElementById('requests').textContent=count||0;
 }
 function logout(){document.getElementById('dashboard').classList.add('hidden');document.getElementById('admin-login').classList.remove('hidden');document.getElementById('admin-pass').value='';}
+loadServices();
 </script>
 </body>
 </html>
