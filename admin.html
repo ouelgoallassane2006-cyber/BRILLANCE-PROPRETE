@@ -2,142 +2,134 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Administration | Brillance Propreté</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--blue:#0756a6;--green:#20a56b;--dark:#10243e;--light:#f3f8fc;--line:#dce7f0}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#f3f8fc,#eef9f4);color:var(--dark)}
-.wrap{width:min(900px,92%);margin:50px auto}.brand{font-weight:900;color:var(--blue);font-size:1.3rem;margin-bottom:30px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:0 15px 45px rgba(16,36,62,.08)}
-.login{max-width:480px;margin:auto}h1{margin-top:0}p{color:#66758a;line-height:1.6}.field{margin:14px 0}.field label{display:block;font-weight:700;margin-bottom:6px}
-.field input{width:100%;padding:13px;border:1px solid #cfdce7;border-radius:10px;font:inherit}.btn{border:0;border-radius:10px;padding:13px 18px;font-weight:800;cursor:pointer}
-.primary{background:var(--blue);color:#fff;width:100%}.primary:disabled{opacity:.65;cursor:wait}.green{color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:25px 0}.stat{background:#f3f8fc;border-radius:14px;padding:20px}.stat small{display:block;color:#66758a}.stat b{font-size:1.7rem}
-.error{color:#b42318;margin-top:12px;font-weight:700}.success{color:#147a50;background:#e9f8f1;padding:12px;border-radius:10px;margin-top:14px;font-weight:700}
-.setup{background:#eef7ff;border:1px solid #cfe3f7;border-radius:14px;padding:16px;margin:18px 0}.setup b{color:var(--blue)}.setup code{word-break:break-all}
-.hidden{display:none!important}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+:root{--blue:#0756a6;--blue2:#0b73d1;--green:#20a56b;--green2:#168357;--dark:#10243e;--muted:#66758a;--bg:#f4f8fb;--white:#fff;--line:#dce7ef;--danger:#c62828}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--dark)}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}.topin{width:min(1400px,94%);margin:auto;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:900;color:var(--blue)}.brand small{display:block;color:var(--muted);font-weight:600;font-size:.72rem}
+.wrap{width:min(1400px,94%);margin:26px auto}.login{max-width:480px;margin:70px auto}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 10px 35px rgba(16,36,62,.06)}
+h1,h2,h3{margin-top:0}.muted{color:var(--muted)}.field{margin:12px 0}.field label{display:block;font-weight:800;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1px solid #cfdce7;border-radius:10px;outline:none}.field textarea{min-height:95px;resize:vertical}
+.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800}.primary{background:var(--blue);color:#fff}.green{background:var(--green);color:#fff}.light{background:#eaf4ff;color:var(--blue)}.danger{background:#fff0f0;color:var(--danger);border:1px solid #ffd0d0}.ghost{background:#fff;border:1px solid var(--line);color:var(--dark)}
+.login .primary{width:100%;margin-top:8px}.error{color:var(--danger);font-weight:700;margin-top:12px}.success{color:var(--green2);font-weight:800;margin-top:12px}
+.hidden{display:none!important}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.nav button{background:#fff;border:1px solid var(--line);color:#42566c}.nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.stat span{display:block;color:var(--muted);font-size:.82rem}.stat b{font-size:1.8rem;display:block;margin-top:5px}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:.8rem;color:var(--muted);text-transform:uppercase}td small{color:var(--muted)}
+.service{border:1px solid var(--line);border-radius:14px;padding:16px}.service h3{margin:8px 0}.service .icon{font-size:.75rem;font-weight:900;color:var(--blue);background:#eaf4ff;display:inline-block;padding:5px 9px;border-radius:8px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.kpi{display:flex;align-items:center;justify-content:space-between;padding:14px;background:#f5f9fc;border-radius:12px;margin-bottom:10px}.kpi b{font-size:1.3rem}
+.chart{height:180px;display:flex;align-items:end;gap:10px;padding:20px 5px 5px;border-bottom:1px solid var(--line)}.bar{flex:1;background:linear-gradient(180deg,var(--blue2),var(--green));border-radius:7px 7px 0 0;min-height:8px;position:relative}.bar span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:.7rem;color:var(--muted)}
+.badge{display:inline-block;padding:5px 9px;border-radius:99px;background:#eef4f8;font-size:.75rem;font-weight:800}.urgent{background:#fff0f0;color:#b42318}.new{background:#eaf4ff;color:var(--blue)}.done{background:#e9f8f1;color:var(--green2)}
+.notice{padding:13px;border-radius:11px;background:#eef7ff;color:#315b7c;margin-bottom:15px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){.cards,.grid3{grid-template-columns:1fr}.wrap{width:94%}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="brand">BRILLANCE PROPRETÉ — ADMINISTRATION</div>
-
 <div id="login" class="panel login">
-<h1>Espace propriétaire</h1>
-<p>Cette page est réservée à l'administration de Brillance Propreté.</p>
-
-<div class="setup">
-<b>Première connexion</b>
-<p style="margin:7px 0 0">Le compte administrateur doit exister dans <strong>Supabase Authentication</strong> avant que la connexion par email et mot de passe puisse fonctionner.</p>
+<div class="brand">BRILLANCE PROPRETÉ<small>ESPACE D'ADMINISTRATION</small></div>
+<h1>Connexion administrateur</h1>
+<p class="muted">Accédez au tableau de bord, aux demandes clients, aux tarifs, aux services et aux paramètres du site.</p>
+<div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Email administrateur"></div>
+<div class="field"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe"></div>
+<button id="loginBtn" class="btn primary">Se connecter</button><div id="loginError" class="error"></div>
 </div>
 
-<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Votre email"></div>
-<div class="field"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></div>
-<button id="loginBtn" class="btn primary" type="button">Se connecter</button>
-<div id="error" class="error" role="alert"></div>
-</div>
+<div id="app" class="hidden">
+<header class="top"><div class="topin"><div class="brand">BRILLANCE PROPRETÉ<small>PANNEAU DE CONTRÔLE</small></div><button class="btn ghost" onclick="logout()">Se déconnecter</button></div></header>
+<main class="wrap">
+<nav class="nav">
+<button data-tab="dashboard" class="active" onclick="tab('dashboard')">📊 Tableau de bord</button>
+<button data-tab="requests" onclick="tab('requests')">💬 Demandes clients</button>
+<button data-tab="services" onclick="tab('services')">🧹 Services & tarifs</button>
+<button data-tab="site" onclick="tab('site')">🎨 Modifier le site</button>
+<button data-tab="settings" onclick="tab('settings')">⚙️ Paramètres</button>
+</nav>
 
-<div id="dash" class="panel hidden">
-<h1>Tableau de bord</h1>
-<p>Gestion interne du site.</p>
-<div class="grid">
-<div class="stat"><small>Demandes reçues</small><b id="requests">0</b></div>
-<div class="stat"><small>Services actifs</small><b id="services">0</b></div>
-<div class="stat"><small>Compte</small><b class="green">Actif</b></div>
+<section id="dashboard" class="tab">
+<h1>Tableau de bord</h1><p class="muted">Vue générale de l'activité de Brillance Propreté.</p>
+<div class="cards">
+<div class="stat"><span>Total demandes</span><b id="kTotal">0</b></div><div class="stat"><span>Nouvelles</span><b id="kNew">0</b></div><div class="stat"><span>Devis envoyés</span><b id="kQuoted">0</b></div><div class="stat"><span>Services actifs</span><b id="kServices">0</b></div>
 </div>
-<button class="btn" onclick="logout()">Se déconnecter</button>
+<div class="grid2">
+<div class="panel"><h2>Activité des demandes</h2><p class="muted">Répartition des demandes par statut.</p><div id="statusChart" class="chart"></div><div id="statusLegend" class="muted" style="margin-top:28px"></div></div>
+<div class="panel"><h2>Qualité du site</h2>
+<div class="kpi"><span>Services actifs</span><b id="qServices">0</b></div>
+<div class="kpi"><span>Demandes clients</span><b id="qRequests">0</b></div>
+<div class="kpi"><span>Demandes urgentes</span><b id="qUrgent">0</b></div>
+<div class="kpi"><span>Taux de traitement</span><b id="qRate">0%</b></div>
+<div class="notice">Ces indicateurs proviennent des données réellement enregistrées dans Supabase. Les visites du site GitHub Pages ne sont pas mesurées automatiquement.</div>
+</div></div>
+</section>
+
+<section id="requests" class="tab hidden">
+<div class="toolbar"><div><h1>Demandes clients</h1><p class="muted">Tous les messages et demandes de devis reçus depuis le site.</p></div><button class="btn light" onclick="loadRequests()">↻ Actualiser</button></div>
+<div class="panel tablewrap"><table><thead><tr><th>Client</th><th>Prestation</th><th>Détails</th><th>Statut</th><th>Prix proposé</th><th>Actions</th></tr></thead><tbody id="requestsBody"></tbody></table></div>
+</section>
+
+<section id="services" class="tab hidden">
+<div class="toolbar"><div><h1>Services & tarifs</h1><p class="muted">Ajoutez, modifiez, masquez et tarifez les prestations affichées sur le site.</p></div><button class="btn green" onclick="newService()">+ Ajouter un service</button></div>
+<div id="serviceForm" class="panel hidden" style="margin-bottom:18px"><h2 id="serviceFormTitle">Nouveau service</h2><input id="sid" type="hidden">
+<div class="grid3"><div class="field"><label>Nom</label><input id="sname"></div><div class="field"><label>Icône / libellé</label><input id="sicon" placeholder="MAISON"></div><div class="field"><label>Prix à partir de (FCFA)</label><input id="sprice" type="number" min="0"></div></div>
+<div class="field"><label>Unité du prix</label><input id="sunit" placeholder="par intervention, à partir de..."></div><div class="field"><label>Description</label><textarea id="sdesc"></textarea></div>
+<div class="actions"><button class="btn green" onclick="saveService()">Enregistrer</button><button class="btn ghost" onclick="closeService()">Annuler</button></div><div id="serviceMsg"></div></div>
+<div id="servicesGrid" class="grid3"></div>
+</section>
+
+<section id="site" class="tab hidden">
+<div class="toolbar"><div><h1>Modifier le contenu du site</h1><p class="muted">Les changements enregistrés ici sont stockés dans Supabase.</p></div></div>
+<div class="panel"><div class="grid2">
+<div><div class="field"><label>Titre principal</label><input id="siteHeroTitle"></div><div class="field"><label>Slogan</label><input id="siteHeroSlogan"></div><div class="field"><label>Description d'accueil</label><textarea id="siteHeroDesc"></textarea></div></div>
+<div><div class="field"><label>Zone d'intervention</label><input id="siteArea"></div><div class="field"><label>Disponibilité</label><input id="siteAvailability"></div><div class="field"><label>WhatsApp</label><input id="siteWhatsapp"></div><div class="field"><label>Pied de page</label><input id="siteFooter"></div></div>
+</div><button class="btn green" onclick="saveSite()">💾 Enregistrer les modifications</button><div id="siteMsg"></div></div>
+</section>
+
+<section id="settings" class="tab hidden">
+<h1>Paramètres</h1><p class="muted">Configuration générale et sécurité de l'espace propriétaire.</p>
+<div class="grid2">
+<div class="panel"><h2>Entreprise</h2><div class="field"><label>Nom de l'entreprise</label><input id="businessName"></div><div class="field"><label>Email public</label><input id="businessEmail"></div><div class="field"><label>Téléphone</label><input id="businessPhone"></div><div class="field"><label>Adresse</label><input id="businessAddress"></div><button class="btn green" onclick="saveSettings()">Enregistrer</button><div id="settingsMsg"></div></div>
+<div class="panel"><h2>Accès</h2><p>Compte connecté : <b id="adminEmail">—</b></p><p class="muted">Le rôle administrateur est contrôlé par Supabase. Les utilisateurs ordinaires ne peuvent pas s'attribuer ce rôle.</p><div class="notice">Pour changer le mot de passe, utilisez la gestion des utilisateurs de Supabase Authentication.</div></div>
 </div>
+</section>
+</main>
 </div>
 
 <script>
 const SUPABASE_URL='https://xwcseyrkyslzucrgieaf.supabase.co';
 const SUPABASE_KEY='sb_publishable_L20ubhcXvpmGJQf54Sw7eg_Z-S2jAOS';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const statuses=['new','contacted','quoted','confirmed','in_progress','completed','cancelled'];
+const statusNames={new:'Nouvelle',contacted:'Contacté',quoted:'Devis envoyé',confirmed:'Confirmée',in_progress:'En cours',completed:'Terminée',cancelled:'Annulée'};
 
-async function showDashboard(){
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('dash').classList.remove('hidden');
+function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function money(v){return v==null||v===''?'—':Number(v).toLocaleString('fr-FR')+' FCFA'}
+function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='dashboard')loadDashboard();if(id==='requests')loadRequests();if(id==='services')loadServices();if(id==='site'||id==='settings')loadSettings()}
+async function requireAdmin(){const {data:{session}}=await db.auth.getSession();if(!session?.user)return false;const {data:p}=await db.from('profiles').select('role').eq('id',session.user.id).single();if(p?.role!=='admin'){await db.auth.signOut();return false}document.getElementById('adminEmail').textContent=session.user.email||'—';return true}
+async function login(){const btn=document.getElementById('loginBtn'),err=document.getElementById('loginError');err.textContent='';btn.disabled=true;btn.textContent='Connexion...';const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw new Error('Connexion impossible.');if(!await requireAdmin())throw new Error('Accès administrateur refusé.');document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');await loadDashboard()}catch(e){err.textContent=e.message||'Identifiants incorrects.'}finally{btn.disabled=false;btn.textContent='Se connecter'}}
+document.getElementById('loginBtn').onclick=login;document.getElementById('password').onkeydown=e=>{if(e.key==='Enter')login()};
+async function logout(){await db.auth.signOut();location.reload()}
 
-  const a=await db.from('service_requests').select('*',{count:'exact',head:true});
-  document.getElementById('requests').textContent=a.count||0;
+async function loadDashboard(){const [r,s]=await Promise.all([db.from('service_requests').select('status,priority'),db.from('services').select('id,is_active')]);const req=r.data||[],services=s.data||[];const counts=Object.fromEntries(statuses.map(x=>[x,0]));req.forEach(x=>{if(counts[x.status]!=null)counts[x.status]++});document.getElementById('kTotal').textContent=req.length;document.getElementById('kNew').textContent=counts.new;document.getElementById('kQuoted').textContent=counts.quoted;document.getElementById('kServices').textContent=services.filter(x=>x.is_active).length;document.getElementById('qServices').textContent=services.filter(x=>x.is_active).length;document.getElementById('qRequests').textContent=req.length;document.getElementById('qUrgent').textContent=req.filter(x=>x.priority==='urgent').length;document.getElementById('qRate').textContent=req.length?Math.round(req.filter(x=>['contacted','quoted','confirmed','in_progress','completed'].includes(x.status)).length/req.length*100)+'%':'0%';const max=Math.max(1,...statuses.map(x=>counts[x]));document.getElementById('statusChart').innerHTML=statuses.map(x=>'<div class="bar" style="height:'+Math.max(8,counts[x]/max*145)+'px" title="'+esc(statusNames[x])+': '+counts[x]+'"><span>'+counts[x]+'</span></div>').join('');document.getElementById('statusLegend').textContent=statuses.map(x=>statusNames[x]+': '+counts[x]).join(' · ')}
 
-  const s=await db.from('services').select('*',{count:'exact',head:true}).eq('is_active',true);
-  document.getElementById('services').textContent=s.count||0;
-}
+async function loadRequests(){const {data,error}=await db.from('service_requests').select('*').order('created_at',{ascending:false});if(error){document.getElementById('requestsBody').innerHTML='<tr><td colspan="6">'+esc(error.message)+'</td></tr>';return}document.getElementById('requestsBody').innerHTML=(data||[]).map(x=>'<tr><td><b>'+esc(x.customer_name)+'</b><br><small>'+esc(x.customer_phone)+' '+esc(x.customer_email||'')+'</small></td><td>'+esc(x.requested_service||'—')+'</td><td>'+esc(x.description||'—')+'<br><small>'+esc(x.location||'')+' '+esc(x.preferred_date||'')+' '+esc(x.preferred_time||'')+'</small></td><td><select onchange="updateRequest(\''+x.id+'\',this.value,\'status\')">'+statuses.map(v=>'<option value="'+v+'" '+(x.status===v?'selected':'')+'>'+statusNames[v]+'</option>').join('')+'</select><br><span class="badge '+(x.priority==='urgent'?'urgent':'')+'">'+esc(x.priority||'normal')+'</span></td><td><input style="width:130px;padding:8px" type="number" min="0" value="'+esc(x.quoted_amount??'')+'" placeholder="FCFA" onchange="updateRequest(\''+x.id+'\',this.value,\'quoted_amount\')"></td><td><textarea style="width:180px;min-height:60px;padding:7px" placeholder="Note admin" onchange="updateRequest(\''+x.id+'\',this.value,\'admin_notes\')">'+esc(x.admin_notes||'')+'</textarea></td></tr>').join('')||'<tr><td colspan="6">Aucune demande pour le moment.</td></tr>'}
 
-async function login(){
-  const btn=document.getElementById('loginBtn');
-  const errorBox=document.getElementById('error');
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-  errorBox.textContent='';
+async function updateRequest(id,value,field){const patch={};patch[field]=field==='quoted_amount'?(value===''?null:Number(value)):value;const {error}=await db.from('service_requests').update(patch).eq('id',id);if(error)alert('Erreur: '+error.message);else loadDashboard()}
 
-  if(!email||!password){
-    errorBox.textContent='Veuillez saisir votre email et votre mot de passe.';
-    return;
-  }
+async function loadServices(){const {data}=await db.from('services').select('*').order('sort_order');document.getElementById('servicesGrid').innerHTML=(data||[]).map(x=>'<div class="service"><span class="icon">'+esc(x.icon||'SERVICE')+'</span><h3>'+esc(x.name)+'</h3><p class="muted">'+esc(x.description)+'</p><b>'+money(x.price_from)+'</b> <small>'+esc(x.price_unit||'')+'</small><br><span class="badge '+(x.is_active?'done':'')+'">'+(x.is_active?'Visible sur le site':'Masqué')+'</span><div class="actions"><button class="btn light" onclick="editService(\''+x.id+'\')">Modifier</button><button class="btn ghost" onclick="toggleService(\''+x.id+'\','+(!x.is_active)+')">'+(x.is_active?'Masquer':'Afficher')+'</button></div></div>').join('')}
 
-  btn.disabled=true;
-  btn.textContent='Connexion en cours...';
+function newService(){document.getElementById('serviceForm').classList.remove('hidden');document.getElementById('serviceFormTitle').textContent='Nouveau service';['sid','sname','sicon','sprice','sunit','sdesc'].forEach(id=>document.getElementById(id).value='')}
+async function editService(id){const {data}=await db.from('services').select('*').eq('id',id).single();if(!data)return;document.getElementById('serviceForm').classList.remove('hidden');document.getElementById('serviceFormTitle').textContent='Modifier le service';document.getElementById('sid').value=data.id;document.getElementById('sname').value=data.name||'';document.getElementById('sicon').value=data.icon||'';document.getElementById('sprice').value=data.price_from??'';document.getElementById('sunit').value=data.price_unit||'';document.getElementById('sdesc').value=data.description||'';window.scrollTo({top:0,behavior:'smooth'})}
+function closeService(){document.getElementById('serviceForm').classList.add('hidden')}
+async function saveService(){const id=document.getElementById('sid').value;const row={name:document.getElementById('sname').value.trim(),icon:document.getElementById('sicon').value.trim(),price_from:document.getElementById('sprice').value===''?null:Number(document.getElementById('sprice').value),price_unit:document.getElementById('sunit').value.trim(),description:document.getElementById('sdesc').value.trim()};if(!row.name){alert('Le nom du service est obligatoire.');return}const q=id?db.from('services').update(row).eq('id',id):db.from('services').insert({...row,is_active:true,sort_order:99});const {error}=await q;if(error)alert(error.message);else{closeService();loadServices();loadDashboard()}}
+async function toggleService(id,active){const {error}=await db.from('services').update({is_active:active}).eq('id',id);if(error)alert(error.message);else loadServices()}
 
-  try{
-    const {data,error}=await db.auth.signInWithPassword({email,password});
+async function loadSettings(){const {data}=await db.from('site_settings').select('*').eq('id',true).single();if(!data)return;document.getElementById('siteHeroTitle').value=data.hero_title||'';document.getElementById('siteHeroSlogan').value=data.hero_slogan||data.tagline||'';document.getElementById('siteHeroDesc').value=data.hero_description||data.description||'';document.getElementById('siteArea').value=data.service_area||'';document.getElementById('siteAvailability').value=data.availability||'';document.getElementById('siteWhatsapp').value=data.whatsapp||'';document.getElementById('siteFooter').value=data.footer_text||'';document.getElementById('businessName').value=data.business_name||'';document.getElementById('businessEmail').value=data.email||'';document.getElementById('businessPhone').value=data.phone||'';document.getElementById('businessAddress').value=data.address||''}
+async function saveSite(){const patch={hero_title:document.getElementById('siteHeroTitle').value,hero_slogan:document.getElementById('siteHeroSlogan').value,hero_description:document.getElementById('siteHeroDesc').value,service_area:document.getElementById('siteArea').value,availability:document.getElementById('siteAvailability').value,whatsapp:document.getElementById('siteWhatsapp').value,footer_text:document.getElementById('siteFooter').value,tagline:document.getElementById('siteHeroSlogan').value,description:document.getElementById('siteHeroDesc').value};const {error}=await db.from('site_settings').update(patch).eq('id',true);document.getElementById('siteMsg').textContent=error?'Erreur: '+error.message:'Modifications enregistrées. Le site public peut maintenant les utiliser.';document.getElementById('siteMsg').className=error?'error':'success'}
+async function saveSettings(){const patch={business_name:document.getElementById('businessName').value,email:document.getElementById('businessEmail').value,phone:document.getElementById('businessPhone').value,address:document.getElementById('businessAddress').value};const {error}=await db.from('site_settings').update(patch).eq('id',true);document.getElementById('settingsMsg').textContent=error?'Erreur: '+error.message:'Paramètres enregistrés.';document.getElementById('settingsMsg').className=error?'error':'success'}
 
-    if(error){
-      if(error.code==='invalid_credentials' || error.status===400){
-        throw new Error('Ce compte n’existe pas encore dans Supabase, ou le mot de passe est incorrect.');
-      }
-      throw new Error(error.message);
-    }
-
-    if(!data.user){
-      throw new Error('Connexion impossible : aucun utilisateur retourné par Supabase.');
-    }
-
-    const {data:profile,error:profileError}=await db
-      .from('profiles')
-      .select('role')
-      .eq('id',data.user.id)
-      .single();
-
-    if(profileError){
-      await db.auth.signOut();
-      throw new Error('Le compte existe, mais son profil administrateur n’est pas correctement configuré.');
-    }
-
-    if(profile.role!=='admin'){
-      await db.auth.signOut();
-      throw new Error('Ce compte existe, mais il n’a pas les droits administrateur.');
-    }
-
-    await showDashboard();
-  }catch(err){
-    errorBox.textContent=err.message||'Une erreur est survenue. Réessayez.';
-  }finally{
-    btn.disabled=false;
-    btn.textContent='Se connecter';
-  }
-}
-
-document.getElementById('loginBtn').addEventListener('click',login);
-document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
-
-async function restoreSession(){
-  const {data:{session}}=await db.auth.getSession();
-  if(!session?.user)return;
-
-  const {data:profile}=await db.from('profiles').select('role').eq('id',session.user.id).single();
-  if(profile?.role==='admin') await showDashboard();
-  else await db.auth.signOut();
-}
-
-async function logout(){
-  await db.auth.signOut();
-  location.reload();
-}
-
-restoreSession();
+(async()=>{if(await requireAdmin()){document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');loadDashboard()}})();
 </script>
 </body>
 </html>
